@@ -21,11 +21,11 @@ public abstract class AuditableEntity extends ModifiableEntity {
 
     @CreatedBy
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "CRE_ID", updatable = false)
+    @JoinColumn(name = "created_by_id", updatable = false)
     protected Owner createdBy;
 
     @LastModifiedBy
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "LST_MDFD_ID") // Assuming you add a LST_MDFD_ID column
+    @JoinColumn(name = "updated_by_id")
     protected Owner lastModifiedBy;
 }

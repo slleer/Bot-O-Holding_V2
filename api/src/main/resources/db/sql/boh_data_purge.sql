@@ -1,4 +1,4 @@
-/****** Object:  StoredProcedure [dbo].[DATA_PURGE]    Script Date: 12/7/2025 3:53:05 PM ******/
+/****** Object:  StoredProcedure [dbo].[purge_all_data]    Script Date: 12/7/2025 3:53:05 PM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -8,23 +8,23 @@ GO
 -- Create date: 07/11/2025
 -- Description:	Purges all data from the Bot_Of_Holding database
 -- =============================================
-CREATE OR ALTER PROCEDURE [dbo].[DATA_PURGE]
+CREATE OR ALTER PROCEDURE [dbo].[purge_all_data]
 AS
 BEGIN
 	SET NOCOUNT ON;
 
-	DELETE FROM DBO.CNTNR_ITEM;
-	DELETE FROM DBO.ITEM_SPEC;
-	DELETE FROM DBO.ITEM_ATTR;
-	DELETE FROM DBO.CNTNR_TYPE;
-	DELETE FROM DBO.CNTNR;
-	DELETE FROM DBO.ITEM;
-	DELETE FROM DBO.THEME;
-	DELETE FROM dbo.USER_SETTINGS;
-	DELETE FROM dbo.USER_DATA;
-	DELETE FROM dbo.SYSTEM_OWNER_DATA;
-	DELETE FROM DBO.GUILD_DATA;
-	DELETE FROM dbo.OWNER;
+	DELETE FROM dbo.container_items;
+	DELETE FROM dbo.item_specifications;
+	DELETE FROM dbo.item_attributes;
+	DELETE FROM dbo.user_settings;
+	DELETE FROM dbo.users;
+	DELETE FROM dbo.containers;
+	DELETE FROM dbo.container_types;
+	DELETE FROM dbo.items;
+	DELETE FROM dbo.themes;
+	DELETE FROM dbo.system_owners;
+	DELETE FROM dbo.guilds;
+	DELETE FROM dbo.owners;
 
 END
 GO

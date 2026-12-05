@@ -16,9 +16,9 @@ import java.util.Collection;
 import java.util.List;
 
 @Entity
-@Table(name = "OWNER") // The base table for all owners
+@Table(name = "owners") // The base table for all owners
 @Inheritance(strategy = InheritanceType.JOINED) // This is the key!
-@DiscriminatorColumn(name = "OWNER_TYPE", discriminatorType = DiscriminatorType.STRING, length = 10) // Column to identify subtype
+@DiscriminatorColumn(name = "owner_type", discriminatorType = DiscriminatorType.STRING, length = 10) // Column to identify subtype
 @Getter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @NoArgsConstructor
@@ -27,11 +27,11 @@ public abstract class Owner implements UserDetails {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "OWNER_ID")
+    @Column(name = "id")
     @EqualsAndHashCode.Include
     private Long id;
 
-    @Column(name = "DSCD_ID", unique = true, nullable = false, updatable = false) // Discord IDs are globally unique
+    @Column(name = "discord_id", unique = true, nullable = false, updatable = false) // Discord IDs are globally unique
     @EqualsAndHashCode.Include // Include in equals/hashCode as it's a unique identifier
     private Long discordId;
 

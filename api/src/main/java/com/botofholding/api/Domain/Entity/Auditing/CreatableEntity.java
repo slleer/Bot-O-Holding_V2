@@ -20,6 +20,6 @@ import java.time.LocalDateTime;
 public abstract class CreatableEntity {
 
     @CreatedDate
-    @Column(name = "CRE_DTTM", nullable = false, updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     protected LocalDateTime creationDateTime;
 }

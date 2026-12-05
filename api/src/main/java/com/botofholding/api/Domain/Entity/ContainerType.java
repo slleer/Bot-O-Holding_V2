@@ -18,7 +18,7 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
-@Table(name = "CNTNR_TYPE")
+@Table(name = "container_types")
 @Entity
 @Getter
 @Setter
@@ -27,25 +27,25 @@ import java.time.LocalDateTime;
 @EqualsAndHashCode(callSuper = true, onlyExplicitlyIncluded = true)
 public class ContainerType extends AuditableEntity {
 
-    @Column(name = "CNTNR_TYPE_ID")
+    @Column(name = "id")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @EqualsAndHashCode.Include
     private Long containerTypeId;
 
-    @Column(name = "CNTNR_TYPE_NME", length = 50)
+    @Column(name = "name", length = 50)
     @EqualsAndHashCode.Include
     private String containerTypeName;
 
-    @Column(name = "CNTNR_TYPE_DESC", length = 250)
+    @Column(name = "description", length = 250)
     private String containerTypeDescription;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "PRNT_CNTNR_TYPE_ID")
+    @JoinColumn(name = "parent_container_type_id")
     private ContainerType parent;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "THEME_ID")
+    @JoinColumn(name = "theme_id")
     private Theme theme;
 
     @Override

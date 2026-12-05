@@ -16,14 +16,14 @@ import java.util.Collections;
 @Entity
 @Getter
 @DiscriminatorValue("SYSTEM")
-@Table(name = "SYSTEM_OWNER_DATA")
-@PrimaryKeyJoinColumn(name = "SYSTEM_OWNER_ID")
+@Table(name = "system_owners")
+@PrimaryKeyJoinColumn(name = "owner_id")
 public class SystemOwner extends Owner{
 
     public static final Long SYSTEM_OWNER_DISCORD_ID = -1L;
 
     @CreatedDate
-    @Column(name = "CRE_DTTM", nullable = false, updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime creationDateTime;
 
     public SystemOwner() {

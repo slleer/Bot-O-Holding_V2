@@ -11,7 +11,7 @@ import lombok.Setter;
 import java.util.HashSet;
 import java.util.Set;
 
-@Table(name = "CNTNR_ITEM")
+@Table(name = "container_items")
 @Entity
 @Getter
 @Setter
@@ -23,25 +23,25 @@ public class ContainerItem extends AuditableEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @EqualsAndHashCode.Include
-    @Column(name = "CNTNR_ITEM_ID", nullable = false)
+    @Column(name = "id", nullable = false)
     private Long containerItemId;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "CNTNR_ID", nullable = false)
+    @JoinColumn(name = "container_id", nullable = false)
     private Container container;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "ITEM_ID", nullable = false)
+    @JoinColumn(name = "item_id", nullable = false)
     private Item item;
 
-    @Column(name = "ITM_QTY")
+    @Column(name = "quantity")
     private Integer quantity;
 
-    @Column(name = "USER_NOTE", length = 350)
+    @Column(name = "user_note", length = 350)
     private String userNote;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "PARENT_ID")
+    @JoinColumn(name = "parent_container_item_id")
     private ContainerItem parent;
 
     @OneToMany(

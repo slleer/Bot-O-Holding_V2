@@ -42,49 +42,61 @@ public interface ContainerItemRepository extends JpaRepository<ContainerItem, Lo
             "ORDER BY ci.lastModifiedDateTime DESC")
     List<ContainerItem> findAllParentsFromActiveContainer(@Param("prefix") String prefix, @Param("user") BohUser user, Pageable pageable);
 
-    String AUTOCOMPLETE_CTE = """
+    @Query(value = """
             WITH ItemPath AS (
                 -- Anchor: items at the root of the container
                 SELECT
-                    ci.cntnr_item_id,
-                    ci.itm_qty,
+                    ci.id,
+                    ci.quantity,
                     ci.user_note,
-                    i.item_nme,
-                    CAST(i.item_nme AS VARCHAR(MAX)) AS full_path,
+                    i.name,
+                    CAST(i.name AS VARCHAR(MAX)) AS full_path,
                     i.is_parent
                 FROM
-                    cntnr_item ci
+                    container_items ci
                 JOIN
-                    item i ON ci.item_id = i.item_id
+                    items i ON ci.item_id = i.id
                 WHERE
-                    ci.cntnr_id = (SELECT prmy_cntnr_id FROM user_data WHERE user_id = :userId)
-                    AND ci.parent_id IS NULL
+                    ci.container_id = (SELECT primary_container_id FROM users WHERE owner_id = :userId)
+                    AND ci.parent_container_item_id IS NULL
             
                 UNION ALL
             
                 -- Recursive member: children of items already in the path
                 SELECT
-                    child.cntnr_item_id,
-                    child.itm_qty,
+                    child.id,
+                    child.quantity,
                     child.user_note,
-                    child_item.item_nme,
-                    CAST(parent.full_path + ' > ' + child_item.item_nme AS VARCHAR(MAX)),
+                    child_item.name,
+                    CAST(parent.full_path + ' > ' + child_item.name AS VARCHAR(MAX)),
                     child_item.is_parent
                 FROM
-                    cntnr_item child
+                    container_items child
                 JOIN
-                    item child_item ON child.item_id = child_item.item_id
+                    items child_item ON child.item_id = child_item.id
                 JOIN
-                    ItemPath parent ON child.parent_id = parent.cntnr_item_id
+                    ItemPath parent ON child.parent_container_item_id = parent.id
             )
-            """;
+            SELECT TOP 25
+                ip.id AS id,
+                ip.full_path AS label,
+                CONCAT('[id:', ip.id, '] ', COALESCE('x' + CAST(ip.quantity AS VARCHAR) + ' ', ''), COALESCE(ip.user_note, '')) AS description
+            FROM ItemPath ip
+            WHERE (:parentsOnly = 0 OR ip.is_parent = 1)
+              AND LOWER(ip.full_path) LIKE LOWER(CONCAT('%', :prefix, '%'))
+            ORDER BY label
+            """, nativeQuery = true)
+    List<AutoCompleteProjection> findAutocompleteItems(
+            @Param("prefix") String prefix,
+            @Param("userId") Long userId,
+            @Param("parentsOnly") boolean parentsOnly);
 
-    @Query(value = AUTOCOMPLETE_CTE + """
-            SELECT TOP 25 ip.cntnr_item_id as id, ip.full_path as label, CONCAT('[id:', ip.cntnr_item_id, '] ', COALESCE('x' + CAST(ip.itm_qty AS VARCHAR) + ' ', ''), COALESCE(ip.user_note, '')) as description FROM ItemPath ip WHERE LOWER(ip.full_path) LIKE LOWER(CONCAT('%', :prefix, '%')) ORDER BY label""", nativeQuery = true)
-    List<AutoCompleteProjection> findItemsForAutocomplete(@Param("prefix") String prefix, @Param("userId") Long userId);
+    default List<AutoCompleteProjection> findItemsForAutocomplete(String prefix, Long userId) {
+        return findAutocompleteItems(prefix, userId, false);
+    }
 
-    @Query(value = AUTOCOMPLETE_CTE + """
-            SELECT TOP 25 ip.cntnr_item_id as id, ip.full_path as label, CONCAT('[id:', ip.cntnr_item_id, '] ', COALESCE('x' + CAST(ip.itm_qty AS VARCHAR) + ' ', ''), COALESCE(ip.user_note, '')) as description FROM ItemPath ip WHERE ip.is_parent = 1 AND LOWER(ip.full_path) LIKE LOWER(CONCAT('%', :prefix, '%')) ORDER BY label""", nativeQuery = true)
-    List<AutoCompleteProjection> findParentItemsForAutocomplete(@Param("prefix") String prefix, @Param("userId") Long userId);
+    default List<AutoCompleteProjection> findParentItemsForAutocomplete(String prefix, Long userId) {
+        return findAutocompleteItems(prefix, userId, true);
+    }
 
 }

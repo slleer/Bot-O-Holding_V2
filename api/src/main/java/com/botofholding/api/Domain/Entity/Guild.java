@@ -11,33 +11,33 @@ import org.springframework.data.annotation.LastModifiedDate;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "GUILD_DATA") // Table for guild-specific columns
+@Table(name = "guilds") // Table for guild-specific columns
 @DiscriminatorValue("GUILD")
 @Getter
 @Setter
-@PrimaryKeyJoinColumn(name = "GUILD_ID")
+@PrimaryKeyJoinColumn(name = "owner_id")
 public class Guild extends Owner {
 
-    @Column(name = "GUILD_NME", length = 75)
+    @Column(name = "name", length = 75)
     private String guildName;
 
 
     @CreatedDate
-    @Column(name = "CRE_DTTM", nullable = false, updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime creationDateTime;
 
     @LastModifiedDate
-    @Column(name = "LST_MDFD_DTTM")
+    @Column(name = "updated_at")
     private LocalDateTime lastModifiedDateTime;
 
     @CreatedBy
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "CRE_ID", updatable = false)
+    @JoinColumn(name = "created_by_id", updatable = false)
     protected Owner createdBy;
 
     @LastModifiedBy
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "LST_MDFD_ID")
+    @JoinColumn(name = "updated_by_id")
     protected Owner lastModifiedBy;
     // --- End Auditing Fields ---
 

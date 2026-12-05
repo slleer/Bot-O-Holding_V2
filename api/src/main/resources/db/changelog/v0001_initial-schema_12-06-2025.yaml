@@ -11,47 +11,47 @@ databaseChangeLog:
                   constraints:
                     nullable: false
                     primaryKey: true
-                    primaryKeyName: PK_USER_CNTNR
-                  name: CNTNR_ID
+                    primaryKeyName: pk_containers
+                  name: id
                   type: BIGINT
               - column:
                   constraints:
                     nullable: false
-                  name: OWNER_ID
+                  name: owner_id
                   type: BIGINT
               - column:
-                  name: CNTNR_NME
+                  name: name
                   type: NVARCHAR(75)
               - column:
-                  name: CNTNR_DESC
+                  name: description
                   type: NVARCHAR(250)
               - column:
-                  name: CNTNR_TYPE_ID
+                  name: container_type_id
                   type: BIGINT
               - column:
-                  name: LST_ACTV_DTTM
+                  name: last_active_at
                   type: datetime
               - column:
                   constraints:
                     nullable: false
-                  name: CRE_ID
+                  name: created_by_id
                   type: BIGINT
               - column:
-                  name: CRE_DTTM
+                  name: created_at
                   type: datetime
               - column:
                   constraints:
                     nullable: false
-                  name: LST_MDFD_ID
+                  name: updated_by_id
                   type: BIGINT
               - column:
-                  name: LST_MDFD_DTTM
+                  name: updated_at
                   type: datetime
               - column:
-                  name: THEME_ID
+                  name: theme_id
                   type: BIGINT
-            remarks: Maps ownership of containers or items to respective owner types
-            tableName: CNTNR
+            remarks: Stores containers owned by users or guilds
+            tableName: containers
   - changeSet:
       id: 1765038820683-2
       author: sleer
@@ -64,53 +64,53 @@ databaseChangeLog:
                   constraints:
                     nullable: false
                     primaryKey: true
-                    primaryKeyName: PK_CNTNR_ITEM
-                  name: CNTNR_ITEM_ID
+                    primaryKeyName: pk_container_items
+                  name: id
                   type: BIGINT
               - column:
                   constraints:
                     nullable: false
-                  name: CNTNR_ID
+                  name: container_id
                   type: BIGINT
               - column:
                   constraints:
                     nullable: false
-                  name: ITEM_ID
+                  name: item_id
                   type: BIGINT
               - column:
                   constraints:
                     nullable: false
-                  name: ITM_QTY
+                  name: quantity
                   type: BIGINT
               - column:
-                  name: USER_NOTE
+                  name: user_note
                   type: NVARCHAR(350)
               - column:
-                  name: PARENT_ID
+                  name: parent_container_item_id
                   type: BIGINT
               - column:
                   constraints:
                     nullable: false
-                  name: CRE_ID
-                  type: BIGINT
-              - column:
-                  constraints:
-                    nullable: false
-                  defaultValueComputed: getdate()
-                  name: CRE_DTTM
-                  type: datetime
-              - column:
-                  constraints:
-                    nullable: false
-                  name: LST_MDFD_ID
+                  name: created_by_id
                   type: BIGINT
               - column:
                   constraints:
                     nullable: false
                   defaultValueComputed: getdate()
-                  name: LST_MDFD_DTTM
+                  name: created_at
                   type: datetime
-            tableName: CNTNR_ITEM
+              - column:
+                  constraints:
+                    nullable: false
+                  name: updated_by_id
+                  type: BIGINT
+              - column:
+                  constraints:
+                    nullable: false
+                  defaultValueComputed: getdate()
+                  name: updated_at
+                  type: datetime
+            tableName: container_items
   - changeSet:
       id: 1765038820683-3
       author: sleer
@@ -119,46 +119,50 @@ databaseChangeLog:
         - createTable:
             columns:
               - column:
+                  autoIncrement: true
                   constraints:
                     nullable: false
                     primaryKey: true
-                    primaryKeyName: PK_CNTNR_TYPE
-                  name: CNTNR_TYPE_ID
+                    primaryKeyName: pk_container_types
+                  name: id
                   type: BIGINT
               - column:
                   constraints:
                     nullable: false
-                  name: CNTNR_TYPE_NME
+                  name: name
                   type: NVARCHAR(50)
               - column:
-                  name: CNTNR_TYPE_DESC
+                  name: description
                   type: NVARCHAR(250)
               - column:
-                  constraints:
-                    nullable: false
-                  name: CRE_ID
-                  type: NUMBER(18)
-              - column:
-                  constraints:
-                    nullable: false
-                  defaultValueComputed: getdate()
-                  name: CRE_DTTM
-                  type: datetime
-              - column:
-                  constraints:
-                    nullable: false
-                  name: LST_MDFD_ID
-                  type: NUMBER(18)
-              - column:
-                  constraints:
-                    nullable: false
-                  defaultValueComputed: getdate()
-                  name: LST_MDFD_DTTM
-                  type: datetime
-              - column:
-                  name: THEME_ID
+                  name: parent_container_type_id
                   type: BIGINT
-            tableName: CNTNR_TYPE
+              - column:
+                  constraints:
+                    nullable: false
+                  name: created_by_id
+                  type: BIGINT
+              - column:
+                  constraints:
+                    nullable: false
+                  defaultValueComputed: getdate()
+                  name: created_at
+                  type: datetime
+              - column:
+                  constraints:
+                    nullable: false
+                  name: updated_by_id
+                  type: BIGINT
+              - column:
+                  constraints:
+                    nullable: false
+                  defaultValueComputed: getdate()
+                  name: updated_at
+                  type: datetime
+              - column:
+                  name: theme_id
+                  type: BIGINT
+            tableName: container_types
   - changeSet:
       id: 1765038820683-4
       author: sleer
@@ -170,33 +174,33 @@ databaseChangeLog:
                   constraints:
                     nullable: false
                     primaryKey: true
-                    primaryKeyName: PK_GUILD
-                  name: GUILD_ID
+                    primaryKeyName: pk_guilds
+                  name: owner_id
                   type: BIGINT
               - column:
-                  name: GUILD_NME
+                  name: name
                   type: NVARCHAR(75)
               - column:
                   constraints:
                     nullable: false
-                  name: CRE_ID
-                  type: NUMBER(18)
+                  name: created_by_id
+                  type: BIGINT
               - column:
                   constraints:
                     nullable: false
-                  name: CRE_DTTM
+                  name: created_at
                   type: datetime
               - column:
                   constraints:
                     nullable: false
-                  name: LST_MDFD_ID
-                  type: NUMBER(18)
+                  name: updated_by_id
+                  type: BIGINT
               - column:
                   constraints:
                     nullable: false
-                  name: LST_MDFD_DTTM
+                  name: updated_at
                   type: datetime
-            tableName: GUILD_DATA
+            tableName: guilds
   - changeSet:
       id: 1765038820683-5
       author: sleer
@@ -209,57 +213,57 @@ databaseChangeLog:
                   constraints:
                     nullable: false
                     primaryKey: true
-                    primaryKeyName: PK_ITEM
-                  name: ITEM_ID
+                    primaryKeyName: pk_items
+                  name: id
                   type: BIGINT
               - column:
                   constraints:
                     nullable: false
-                  name: ITEM_NME
+                  name: name
                   type: NVARCHAR(75)
               - column:
-                  name: ITEM_DESC
+                  name: description
                   type: NVARCHAR(2147483647)
               - column:
-                  name: WEIGHT
+                  name: weight
                   type: FLOAT
               - column:
-                  name: WEIGHT_UNIT
+                  name: weight_unit
                   type: NVARCHAR(25)
               - column:
-                  name: VALUE
+                  name: item_value
                   type: FLOAT
               - column:
-                  name: VALUE_UNIT
+                  name: value_unit
                   type: NVARCHAR(25)
               - column:
                   constraints:
                     nullable: false
-                  name: IS_PARENT
+                  name: is_parent
                   type: BOOLEAN
               - column:
-                  name: CRE_ID
+                  name: created_by_id
                   type: BIGINT
               - column:
                   constraints:
                     nullable: false
-                  name: CRE_DTTM
+                  name: created_at
                   type: datetime
               - column:
-                  name: LST_MDFD_ID
+                  name: updated_by_id
                   type: BIGINT
               - column:
                   constraints:
                     nullable: false
-                  name: LST_MDFD_DTTM
+                  name: updated_at
                   type: datetime
               - column:
-                  name: SRVR_ID
+                  name: server_id
                   type: BIGINT
               - column:
-                  name: THEME_ID
+                  name: theme_id
                   type: BIGINT
-            tableName: ITEM
+            tableName: items
   - changeSet:
       id: 1765038820683-6
       author: sleer
@@ -268,16 +272,19 @@ databaseChangeLog:
         - createTable:
             columns:
               - column:
+                  autoIncrement: true
                   constraints:
                     nullable: false
-                  name: ITEM_ATTR_ID
+                    primaryKey: true
+                    primaryKeyName: pk_item_attributes
+                  name: id
                   type: BIGINT
               - column:
                   constraints:
                     nullable: false
-                  name: ITEM_ATTR_NAME
+                  name: name
                   type: NVARCHAR(50)
-            tableName: ITEM_ATTR
+            tableName: item_attributes
   - changeSet:
       id: 1765038820683-7
       author: sleer
@@ -290,35 +297,35 @@ databaseChangeLog:
                   constraints:
                     nullable: false
                     primaryKey: true
-                    primaryKeyName: PK_ITEM_SPEC
-                  name: ITEM_SPEC_ID
-                  type: NUMBER(18)
+                    primaryKeyName: pk_item_specifications
+                  name: id
+                  type: BIGINT
               - column:
                   constraints:
                     nullable: false
-                  name: ITEM_ID
-                  type: NUMBER(18)
+                  name: item_id
+                  type: BIGINT
               - column:
                   constraints:
                     nullable: false
-                  name: ATTR_ID
-                  type: NUMBER(18)
+                  name: item_attribute_id
+                  type: BIGINT
               - column:
                   constraints:
                     nullable: false
-                  name: VALU
+                  name: spec_value
                   type: NVARCHAR(255)
               - column:
                   constraints:
                     nullable: false
-                  name: CRE_ID
-                  type: NUMBER(18)
+                  name: created_by_id
+                  type: BIGINT
               - column:
                   constraints:
                     nullable: false
-                  name: CRE_DTTM
+                  name: created_at
                   type: datetime
-            tableName: ITEM_SPEC
+            tableName: item_specifications
   - changeSet:
       id: 1765038820683-8
       author: sleer
@@ -331,22 +338,21 @@ databaseChangeLog:
                   constraints:
                     nullable: false
                     primaryKey: true
-                    primaryKeyName: PK_OWNR_TYPE
-                  name: OWNER_ID
+                    primaryKeyName: pk_owners
+                  name: id
                   type: BIGINT
               - column:
                   constraints:
                     nullable: false
-                  name: DSCD_ID
+                  name: discord_id
                   type: BIGINT
               - column:
                   constraints:
                     nullable: false
-                  name: OWNER_TYPE
+                  name: owner_type
                   type: VARCHAR(10)
-            remarks: Defines owner type objects, which are used to determine where to
-              search for an object's owner
-            tableName: OWNER
+            remarks: Base table for all entity owners (users, guilds, and system)
+            tableName: owners
   - changeSet:
       id: 1765038820683-9
       author: sleer
@@ -358,15 +364,15 @@ databaseChangeLog:
                   constraints:
                     nullable: false
                     primaryKey: true
-                    primaryKeyName: PK_SYSTEM_OWNER_DATA
-                  name: SYSTEM_OWNER_ID
+                    primaryKeyName: pk_system_owners
+                  name: owner_id
                   type: BIGINT
               - column:
                   constraints:
                     nullable: false
-                  name: CRE_DTTM
+                  name: created_at
                   type: datetime
-            tableName: SYSTEM_OWNER_DATA
+            tableName: system_owners
   - changeSet:
       id: 1765038820683-10
       author: sleer
@@ -379,35 +385,35 @@ databaseChangeLog:
                   constraints:
                     nullable: false
                     primaryKey: true
-                    primaryKeyName: PK_THEME
-                  name: THEME_ID
+                    primaryKeyName: pk_themes
+                  name: id
                   type: BIGINT
               - column:
                   constraints:
                     nullable: false
-                  name: THEME_NME
+                  name: name
                   type: NVARCHAR(75)
               - column:
-                  name: THEME_DESC
+                  name: description
                   type: NVARCHAR(350)
               - column:
-                  name: CRE_ID
+                  name: created_by_id
                   type: BIGINT
               - column:
                   constraints:
                     nullable: false
-                  name: CRE_DTTM
+                  name: created_at
                   type: datetime
               - column:
-                  name: LST_MDFD_ID
+                  name: updated_by_id
                   type: BIGINT
               - column:
                   constraints:
                     nullable: false
-                  name: LST_MDFD_DTTM
+                  name: updated_at
                   type: datetime
             remarks: The theme running on the client
-            tableName: THEME
+            tableName: themes
   - changeSet:
       id: 1765038820683-11
       author: sleer
@@ -418,36 +424,38 @@ databaseChangeLog:
               - column:
                   constraints:
                     nullable: false
-                  name: USER_ID
+                    primaryKey: true
+                    primaryKeyName: pk_users
+                  name: owner_id
                   type: BIGINT
               - column:
                   defaultValue: ''
-                  name: USR_NME
+                  name: username
                   type: NVARCHAR(50)
               - column:
-                  name: USR_TAG
+                  name: user_tag
                   type: NVARCHAR(75)
               - column:
-                  name: GLBL_USR_NME
+                  name: global_username
                   type: NVARCHAR(50)
               - column:
                   constraints:
                     nullable: false
                   defaultValueComputed: getdate()
-                  name: CRE_DTTM
+                  name: created_at
                   type: datetime
               - column:
                   constraints:
                     nullable: false
-                  name: LST_MDFD_DTTM
+                  name: updated_at
                   type: datetime
               - column:
-                  name: LST_ACTV_DTTM
+                  name: last_active_at
                   type: datetime
               - column:
-                  name: PRMY_CNTNR_ID
+                  name: primary_container_id
                   type: BIGINT
-            tableName: USER_DATA
+            tableName: users
   - changeSet:
       id: 1765038820683-12
       author: sleer
@@ -459,278 +467,289 @@ databaseChangeLog:
                   constraints:
                     nullable: false
                     primaryKey: true
-                    primaryKeyName: PK_USER_SETTINGS
-                  name: STNG_ID
+                    primaryKeyName: pk_user_settings
+                  name: owner_id
                   type: BIGINT
               - column:
                   constraints:
                     nullable: false
-                  name: EPHML_CNTNR
+                  name: is_ephemeral_container
                   type: BOOLEAN
               - column:
                   constraints:
                     nullable: false
-                  name: EPHML_USER
+                  name: is_ephemeral_user
                   type: BOOLEAN
               - column:
                   constraints:
                     nullable: false
-                  name: EPHML_ITEM
+                  name: is_ephemeral_item
                   type: BOOLEAN
-            tableName: USER_SETTINGS
+            tableName: user_settings
   - changeSet:
       id: 1765038820683-13
       author: sleer
       objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
       changes:
         - addUniqueConstraint:
-            columnNames: CNTNR_NME, OWNER_ID
-            constraintName: UK_CNTNR_NME_OWNER
-            tableName: CNTNR
+            columnNames: owner_id, name
+            constraintName: uq_containers_owner_id_name
+            tableName: containers
   - changeSet:
       id: 1765038820683-14
       author: sleer
       objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
       changes:
         - addUniqueConstraint:
-            columnNames: DSCD_ID
-            constraintName: UNIQUE_DISCORD_ID
-            tableName: OWNER
+            columnNames: discord_id
+            constraintName: uq_owners_discord_id
+            tableName: owners
   - changeSet:
       id: 1765038820683-15
       author: sleer
       objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
       changes:
         - addUniqueConstraint:
-            columnNames: ITEM_NME, CRE_ID
-            constraintName: UNIQUE_NAME_CRE_ID
-            tableName: ITEM
+            columnNames: name, created_by_id
+            constraintName: uq_items_name_created_by_id
+            tableName: items
   - changeSet:
       id: 1765038820683-16
       author: sleer
       objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
       changes:
         - addForeignKeyConstraint:
-            baseColumnNames: CNTNR_TYPE_ID
-            baseTableName: CNTNR
-            constraintName: FK_CNTNR_CNTNR_TYPE
+            baseColumnNames: container_type_id
+            baseTableName: containers
+            constraintName: fk_containers_container_type_id
             onDelete: NO ACTION
-            referencedColumnNames: CNTNR_TYPE_ID
-            referencedTableName: CNTNR_TYPE
+            referencedColumnNames: id
+            referencedTableName: container_types
   - changeSet:
       id: 1765038820683-17
       author: sleer
       objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
       changes:
         - addForeignKeyConstraint:
-            baseColumnNames: CRE_ID
-            baseTableName: CNTNR
-            constraintName: FK_CNTNR_CRE_OWNER
+            baseColumnNames: created_by_id
+            baseTableName: containers
+            constraintName: fk_containers_created_by_id
             onDelete: NO ACTION
-            referencedColumnNames: OWNER_ID
-            referencedTableName: OWNER
+            referencedColumnNames: id
+            referencedTableName: owners
   - changeSet:
       id: 1765038820683-18
       author: sleer
       objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
       changes:
         - addForeignKeyConstraint:
-            baseColumnNames: CNTNR_ID
-            baseTableName: CNTNR_ITEM
-            constraintName: FK_CNTNR_ITEM_CNTNR
+            baseColumnNames: container_id
+            baseTableName: container_items
+            constraintName: fk_container_items_container_id
             onDelete: NO ACTION
-            referencedColumnNames: CNTNR_ID
-            referencedTableName: CNTNR
+            referencedColumnNames: id
+            referencedTableName: containers
   - changeSet:
       id: 1765038820683-19
       author: sleer
       objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
       changes:
         - addForeignKeyConstraint:
-            baseColumnNames: ITEM_ID
-            baseTableName: CNTNR_ITEM
-            constraintName: FK_CNTNR_ITEM_ITEM
+            baseColumnNames: item_id
+            baseTableName: container_items
+            constraintName: fk_container_items_item_id
             onDelete: NO ACTION
-            referencedColumnNames: ITEM_ID
-            referencedTableName: ITEM
+            referencedColumnNames: id
+            referencedTableName: items
   - changeSet:
       id: 1765038820683-20
       author: sleer
       objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
       changes:
         - addForeignKeyConstraint:
-            baseColumnNames: PARENT_ID
-            baseTableName: CNTNR_ITEM
-            constraintName: FK_CNTNR_ITEM_PAET_ITEM
+            baseColumnNames: parent_container_item_id
+            baseTableName: container_items
+            constraintName: fk_container_items_parent_id
             onDelete: NO ACTION
-            referencedColumnNames: CNTNR_ITEM_ID
-            referencedTableName: CNTNR_ITEM
+            referencedColumnNames: id
+            referencedTableName: container_items
   - changeSet:
       id: 1765038820683-21
       author: sleer
       objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
       changes:
         - addForeignKeyConstraint:
-            baseColumnNames: LST_MDFD_ID
-            baseTableName: CNTNR
-            constraintName: FK_CNTNR_MDFD_OWNER
+            baseColumnNames: updated_by_id
+            baseTableName: containers
+            constraintName: fk_containers_updated_by_id
             onDelete: NO ACTION
-            referencedColumnNames: OWNER_ID
-            referencedTableName: OWNER
+            referencedColumnNames: id
+            referencedTableName: owners
   - changeSet:
       id: 1765038820683-22
       author: sleer
       objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
       changes:
         - addForeignKeyConstraint:
-            baseColumnNames: OWNER_ID
-            baseTableName: CNTNR
-            constraintName: FK_CNTNR_OWNER
+            baseColumnNames: owner_id
+            baseTableName: containers
+            constraintName: fk_containers_owner_id
             onDelete: NO ACTION
-            referencedColumnNames: OWNER_ID
-            referencedTableName: OWNER
+            referencedColumnNames: id
+            referencedTableName: owners
   - changeSet:
       id: 1765038820683-23
       author: sleer
       objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
       changes:
         - addForeignKeyConstraint:
-            baseColumnNames: THEME_ID
-            baseTableName: CNTNR
-            constraintName: FK_CNTNR_THEME
+            baseColumnNames: theme_id
+            baseTableName: containers
+            constraintName: fk_containers_theme_id
             onDelete: NO ACTION
-            referencedColumnNames: THEME_ID
-            referencedTableName: THEME
+            referencedColumnNames: id
+            referencedTableName: themes
   - changeSet:
       id: 1765038820683-24
       author: sleer
       objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
       changes:
         - addForeignKeyConstraint:
-            baseColumnNames: THEME_ID
-            baseTableName: CNTNR_TYPE
-            constraintName: FK_CNTNR_TYPE_THEME
+            baseColumnNames: theme_id
+            baseTableName: container_types
+            constraintName: fk_container_types_theme_id
             onDelete: NO ACTION
-            referencedColumnNames: THEME_ID
-            referencedTableName: THEME
+            referencedColumnNames: id
+            referencedTableName: themes
   - changeSet:
       id: 1765038820683-25
       author: sleer
       objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
       changes:
         - addForeignKeyConstraint:
-            baseColumnNames: GUILD_ID
-            baseTableName: GUILD_DATA
-            constraintName: FK_GUILD_OWNER
+            baseColumnNames: owner_id
+            baseTableName: guilds
+            constraintName: fk_guilds_owner_id
             onDelete: NO ACTION
-            referencedColumnNames: OWNER_ID
-            referencedTableName: OWNER
+            referencedColumnNames: id
+            referencedTableName: owners
   - changeSet:
       id: 1765038820683-26
       author: sleer
       objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
       changes:
         - addForeignKeyConstraint:
-            baseColumnNames: CRE_ID
-            baseTableName: ITEM
-            constraintName: FK_ITEM_CRE_OWNER
+            baseColumnNames: created_by_id
+            baseTableName: items
+            constraintName: fk_items_created_by_id
             onDelete: NO ACTION
-            referencedColumnNames: OWNER_ID
-            referencedTableName: OWNER
+            referencedColumnNames: id
+            referencedTableName: owners
   - changeSet:
       id: 1765038820683-27
       author: sleer
       objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
       changes:
         - addForeignKeyConstraint:
-            baseColumnNames: LST_MDFD_ID
-            baseTableName: ITEM
-            constraintName: FK_ITEM_MDFD_OWNER
+            baseColumnNames: updated_by_id
+            baseTableName: items
+            constraintName: fk_items_updated_by_id
             onDelete: NO ACTION
-            referencedColumnNames: OWNER_ID
-            referencedTableName: OWNER
+            referencedColumnNames: id
+            referencedTableName: owners
   - changeSet:
       id: 1765038820683-28
       author: sleer
       objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
       changes:
         - addForeignKeyConstraint:
-            baseColumnNames: THEME_ID
-            baseTableName: ITEM
-            constraintName: FK_ITEM_THEME
+            baseColumnNames: theme_id
+            baseTableName: items
+            constraintName: fk_items_theme_id
             onDelete: NO ACTION
-            referencedColumnNames: THEME_ID
-            referencedTableName: THEME
+            referencedColumnNames: id
+            referencedTableName: themes
   - changeSet:
       id: 1765038820683-29
       author: sleer
       objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
       changes:
         - addForeignKeyConstraint:
-            baseColumnNames: SYSTEM_OWNER_ID
-            baseTableName: SYSTEM_OWNER_DATA
-            constraintName: FK_SYSTEM_OWNER_DATA_OWNER
+            baseColumnNames: owner_id
+            baseTableName: system_owners
+            constraintName: fk_system_owners_owner_id
             onDelete: NO ACTION
-            referencedColumnNames: OWNER_ID
-            referencedTableName: OWNER
+            referencedColumnNames: id
+            referencedTableName: owners
   - changeSet:
       id: 1765038820683-30
       author: sleer
       objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
       changes:
         - addForeignKeyConstraint:
-            baseColumnNames: CRE_ID
-            baseTableName: THEME
-            constraintName: FK_THEME_CRE_OWNER
+            baseColumnNames: created_by_id
+            baseTableName: themes
+            constraintName: fk_themes_created_by_id
             onDelete: NO ACTION
-            referencedColumnNames: OWNER_ID
-            referencedTableName: OWNER
+            referencedColumnNames: id
+            referencedTableName: owners
   - changeSet:
       id: 1765038820683-31
       author: sleer
       objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
       changes:
         - addForeignKeyConstraint:
-            baseColumnNames: LST_MDFD_ID
-            baseTableName: THEME
-            constraintName: FK_THEME_MDFD_OWNER
+            baseColumnNames: updated_by_id
+            baseTableName: themes
+            constraintName: fk_themes_updated_by_id
             onDelete: NO ACTION
-            referencedColumnNames: OWNER_ID
-            referencedTableName: OWNER
+            referencedColumnNames: id
+            referencedTableName: owners
   - changeSet:
       id: 1765038820683-32
       author: sleer
       objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
       changes:
         - addForeignKeyConstraint:
-            baseColumnNames: PRMY_CNTNR_ID
-            baseTableName: USER_DATA
-            constraintName: FK_USER_DATA_CNTNR
+            baseColumnNames: primary_container_id
+            baseTableName: users
+            constraintName: fk_users_primary_container_id
             onDelete: NO ACTION
-            referencedColumnNames: CNTNR_ID
-            referencedTableName: CNTNR
+            referencedColumnNames: id
+            referencedTableName: containers
   - changeSet:
       id: 1765038820683-33
       author: sleer
       objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
       changes:
         - addForeignKeyConstraint:
-            baseColumnNames: USER_ID
-            baseTableName: USER_DATA
-            constraintName: FK_USER_DATA_OWNER
+            baseColumnNames: owner_id
+            baseTableName: users
+            constraintName: fk_users_owner_id
             onDelete: NO ACTION
-            referencedColumnNames: OWNER_ID
-            referencedTableName: OWNER
+            referencedColumnNames: id
+            referencedTableName: owners
   - changeSet:
       id: 1765038820683-34
       author: sleer
       objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
       changes:
         - addForeignKeyConstraint:
-            baseColumnNames: STNG_ID
-            baseTableName: USER_SETTINGS
-            constraintName: FK_USER_SETTINGS_OWNER
+            baseColumnNames: owner_id
+            baseTableName: user_settings
+            constraintName: fk_user_settings_owner_id
             onDelete: NO ACTION
-            referencedColumnNames: OWNER_ID
-            referencedTableName: OWNER
-
+            referencedColumnNames: id
+            referencedTableName: owners
+  - changeSet:
+      id: 1765038820683-35
+      author: sleer
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: parent_container_type_id
+            baseTableName: container_types
+            constraintName: fk_container_types_parent_id
+            onDelete: NO ACTION
+            referencedColumnNames: id
+            referencedTableName: container_types
