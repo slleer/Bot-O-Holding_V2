@@ -26,6 +26,8 @@
 # Sensitive configuration files
 # It's best practice to ignore these to prevent committing secrets.
 # Use environment variables or a secure vault for production secrets.
+.env
+.env.prod
 /api/src/main/resources/application-dev.properties
 /api/src/main/resources/application-prod.properties
 /bot/src/main/resources/application-dev.properties

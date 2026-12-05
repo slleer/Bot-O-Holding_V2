@@ -1,0 +1,123 @@
+# Base Docker Compose configuration for Bot-O-Holding application services.
+#
+# Local development (auto-merges compose.override.yaml, which runs a local mssql & builds images):
+#   docker compose --profile dnd up -d --build            # full stack (D&D theme) with local DB
+#   docker compose --profile generic up -d --build        # full stack (Generic theme) with local DB
+#   docker compose up -d mssql db-init                    # local DB only (run api & bot in IntelliJ)
+#   docker compose up -d --build api                      # local DB + api in Docker (run bot in IntelliJ)
+#
+# Production on Linode (skips compose.override.yaml, pulls GHCR images, connects to shared infra mssql):
+#   docker compose --profile dnd -f compose.yaml -f compose.prod.yaml up -d
+#   docker compose --profile dnd --profile generic -f compose.yaml -f compose.prod.yaml up -d
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+x-bot-common: &bot-common
+  image: ${REGISTRY_PREFIX:-ghcr.io/slleer}/boh-bot:${IMAGE_TAG:-latest}
+  restart: unless-stopped
+  depends_on:
+    api:
+      condition: service_healthy
+  volumes:
+    - ./logs:/app/logs
+  mem_limit: 384m
+  healthcheck:
+    test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q '\"status\":\"UP\"' || exit 1"]
+    interval: 15s
+    timeout: 5s
+    retries: 10
+    start_period: 30s
+  logging: *default-logging
+  networks:
+    - boh-net
+
+services:
+  db-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: boh-db-init
+    restart: "no"
+    environment:
+      # Uses DOCKER_DB_HOST (default: mssql) rather than DB_HOST so local .env DB_HOST=localhost for IntelliJ doesn't break Docker networking
+      DB_HOST: "${DOCKER_DB_HOST:-mssql}"
+      DB_PORT: "1433"
+      DB_NAME: "${DB_NAME:?DB_NAME is required}"
+      # Optional in prod (infra stack already created DB_ADMIN_USER and disabled sa)
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-}"
+      DB_ADMIN_USER: "${DB_ADMIN_USER:?DB_ADMIN_USER is required}"
+      DB_ADMIN_PASSWORD: "${DB_ADMIN_PASSWORD:?DB_ADMIN_PASSWORD is required}"
+      DB_APP_USER: "${DB_APP_USER:?DB_APP_USER is required}"
+      DB_APP_PASSWORD: "${DB_APP_PASSWORD:?DB_APP_PASSWORD is required}"
+      DB_MIGRATOR_USER: "${DB_MIGRATOR_USER:?DB_MIGRATOR_USER is required}"
+      DB_MIGRATOR_PASSWORD: "${DB_MIGRATOR_PASSWORD:?DB_MIGRATOR_PASSWORD is required}"
+    volumes:
+      - ./docker/db-init:/init:ro
+    entrypoint: ["/bin/bash", "/init/run-init.sh"]
+    logging: *default-logging
+    networks:
+      - boh-net
+
+  api:
+    image: ${REGISTRY_PREFIX:-ghcr.io/slleer}/boh-api:${IMAGE_TAG:-latest}
+    container_name: boh-api
+    restart: unless-stopped
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    environment:
+      DB_HOST: "${DOCKER_DB_HOST:-mssql}"
+      DB_PORT: "1433"
+      DB_NAME: "${DB_NAME:?DB_NAME is required}"
+      DB_APP_USER: "${DB_APP_USER:?DB_APP_USER is required}"
+      DB_APP_PASSWORD: "${DB_APP_PASSWORD:?DB_APP_PASSWORD is required}"
+      DB_MIGRATOR_USER: "${DB_MIGRATOR_USER:?DB_MIGRATOR_USER is required}"
+      DB_MIGRATOR_PASSWORD: "${DB_MIGRATOR_PASSWORD:?DB_MIGRATOR_PASSWORD is required}"
+      JWT_SECRET: "${JWT_SECRET:?JWT_SECRET is required}"
+      SPRING_LIQUIBASE_ENABLED: "${API_LIQUIBASE_ENABLED:-true}"
+      APP_LOG_LEVEL: "${APP_LOG_LEVEL:-INFO}"
+      JAVA_TOOL_OPTIONS: "${API_JAVA_OPTS:--XX:MaxRAMPercentage=75.0}"
+    volumes:
+      - ./logs:/app/logs
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8990/actuator/health | grep -q '\"status\":\"UP\"' || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    logging: *default-logging
+    networks:
+      - boh-net
+
+  bot-dnd:
+    <<: *bot-common
+    container_name: boh-bot-dnd
+    profiles: ["dnd"]
+    environment:
+      SPRING_APPLICATION_NAME: bot-dnd
+      SPRING_PROFILES_ACTIVE: dnd
+      API_BASE_URL: "${DOCKER_API_BASE_URL:-http://api:8990/api}"
+      # When running both bots simultaneously, switch to separate BOT_TOKEN_DND / BOT_TOKEN_GENERIC env vars
+      BOT_TOKEN: "${BOT_TOKEN:?BOT_TOKEN is required}"
+      APP_LOG_LEVEL: "${APP_LOG_LEVEL:-INFO}"
+      JAVA_TOOL_OPTIONS: "${BOT_JAVA_OPTS:--XX:MaxRAMPercentage=75.0}"
+
+  bot-generic:
+    <<: *bot-common
+    container_name: boh-bot-generic
+    profiles: ["generic"]
+    environment:
+      SPRING_APPLICATION_NAME: bot-generic
+      SPRING_PROFILES_ACTIVE: generic
+      API_BASE_URL: "${DOCKER_API_BASE_URL:-http://api:8990/api}"
+      # When running both bots simultaneously, switch to separate BOT_TOKEN_DND / BOT_TOKEN_GENERIC env vars
+      BOT_TOKEN: "${BOT_TOKEN:?BOT_TOKEN is required}"
+      APP_LOG_LEVEL: "${APP_LOG_LEVEL:-INFO}"
+      JAVA_TOOL_OPTIONS: "${BOT_JAVA_OPTS:--XX:MaxRAMPercentage=75.0}"
+
+networks:
+  boh-net:
+    driver: bridge

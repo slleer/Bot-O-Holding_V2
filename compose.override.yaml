@@ -1,0 +1,101 @@
+# Local development overrides (automatically merged by `docker compose up`).
+# Provides a self-contained local MS SQL Server container so no separate infra repo is needed locally.
+# Skipped in production by running: docker compose -f compose.yaml -f compose.prod.yaml up -d
+#
+# Hybrid workflow examples:
+#   1. DB only (run api & bot in IntelliJ):
+#        docker compose up -d mssql db-init
+#   2. DB + api in Docker (run bot in IntelliJ against http://localhost:8990/api):
+#        docker compose up -d --build api
+#   3. DB + bot-dnd in Docker (run api in IntelliJ on :8990):
+#        $env:DOCKER_API_BASE_URL="http://host.docker.internal:8990/api"; docker compose --profile dnd up -d --build --no-deps bot-dnd
+#   4. Full stack in Docker (D&D theme):
+#        docker compose --profile dnd up -d --build
+
+services:
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: boh-mssql-dev
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "${MSSQL_PID:-Express}"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?MSSQL_SA_PASSWORD is required for local mssql}"
+      MSSQL_MEMORY_LIMIT_MB: "${MSSQL_MEMORY_LIMIT_MB:-2048}"
+      DB_ADMIN_USER: "${DB_ADMIN_USER:?DB_ADMIN_USER is required}"
+      DB_ADMIN_PASSWORD: "${DB_ADMIN_PASSWORD:?DB_ADMIN_PASSWORD is required}"
+    ports:
+      - "127.0.0.1:${DB_PORT:-1433}:1433"
+    volumes:
+      - mssql_data:/var/opt/mssql
+    healthcheck:
+      test: >-
+        if [ -x /opt/mssql-tools18/bin/sqlcmd ]; then
+          SQLCMD="/opt/mssql-tools18/bin/sqlcmd -C";
+        else
+          SQLCMD="/opt/mssql-tools/bin/sqlcmd";
+        fi;
+        $$SQLCMD -S localhost -U "$$DB_ADMIN_USER" -P "$$DB_ADMIN_PASSWORD" -Q "SELECT 1" -b >/dev/null 2>&1
+        || $$SQLCMD -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -Q "SELECT 1" -b >/dev/null 2>&1
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    networks:
+      - boh-net
+
+  db-init:
+    depends_on:
+      mssql:
+        condition: service_healthy
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    depends_on:
+      mssql:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8990:8990"
+      - "127.0.0.1:5005:5005" # Remote JVM debug (JDWP) for IntelliJ
+    environment:
+      APP_LOG_LEVEL: "${APP_LOG_LEVEL:-DEBUG}"
+      JAVA_TOOL_OPTIONS: "${API_JAVA_OPTS:--XX:MaxRAMPercentage=75.0 -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005}"
+
+  bot-dnd:
+    build:
+      context: .
+      dockerfile: bot/Dockerfile
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:5006:5006" # Remote JVM debug (JDWP) for IntelliJ
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      APP_LOG_LEVEL: "${APP_LOG_LEVEL:-DEBUG}"
+      JAVA_TOOL_OPTIONS: "${BOT_JAVA_OPTS:--XX:MaxRAMPercentage=75.0 -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5006}"
+
+  bot-generic:
+    build:
+      context: .
+      dockerfile: bot/Dockerfile
+    ports:
+      - "127.0.0.1:8081:8080"
+      - "127.0.0.1:5007:5007" # Remote JVM debug (JDWP) for IntelliJ
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      APP_LOG_LEVEL: "${APP_LOG_LEVEL:-DEBUG}"
+      JAVA_TOOL_OPTIONS: "${BOT_JAVA_OPTS:--XX:MaxRAMPercentage=75.0 -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5007}"
+
+volumes:
+  mssql_data:
+    name: boh_mssql_dev_data

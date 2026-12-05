@@ -1,0 +1,22 @@
+# Production overlay for Linode.
+# Connects db-init and api to the shared MS SQL Server managed by the separate infra stack
+# (via the external `shared-db-net` network) without spinning up a duplicate database container.
+#
+# Usage on Linode:
+#   docker compose -f compose.yaml -f compose.prod.yaml pull
+#   docker compose -f compose.yaml -f compose.prod.yaml up -d
+
+services:
+  db-init:
+    networks:
+      - boh-net
+      - shared-db-net
+
+  api:
+    networks:
+      - boh-net
+      - shared-db-net
+
+networks:
+  shared-db-net:
+    external: true
