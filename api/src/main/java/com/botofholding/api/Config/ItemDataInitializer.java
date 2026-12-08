@@ -1,6 +1,7 @@
 package com.botofholding.api.Config;
 
 import com.botofholding.api.Repository.ThemeRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.config.Configurator;
@@ -12,10 +13,8 @@ import com.botofholding.api.Domain.Entity.Theme;
 import com.botofholding.api.Mapper.ItemMapper;
 import com.botofholding.api.Repository.ItemRepository;
 import com.botofholding.api.Repository.OwnerRepository;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
@@ -35,12 +34,12 @@ import java.util.stream.Collectors;
  * Initializes item data in the database from a JSON file if the item table is empty.
  * This component runs after the {@link SystemOwnerDataInitializer} due to its {@code @Order(2)}.
  */
+@Slf4j
 @Component
 @Profile("!test") // [FIX] Do not run this initializer when the 'test' profile is active.
 @Order(2)
 public class ItemDataInitializer implements CommandLineRunner {
 
-    private static final Logger logger = LoggerFactory.getLogger(ItemDataInitializer.class);
     private final ItemRepository itemRepository;
     private final ObjectMapper objectMapper;
     private final OwnerRepository ownerRepository;
@@ -61,11 +60,11 @@ public class ItemDataInitializer implements CommandLineRunner {
     public void run(String... args) throws Exception {
 
         if(itemRepository.count() > 0) {
-            logger.info("Items already exist in database, skipping seeding.");
+            log.info("Items already exist in database, skipping seeding.");
             return;
         }
 
-        // [WORLD-CLASS] Define the loggers we want to control
+        // Define the loggers we want to control
         final String HIBERNATE_SQL_LOGGER = "org.hibernate.SQL";
         final String HIBERNATE_BIND_LOGGER = "org.hibernate.orm.jdbc.bind"; // The logger for parameter binding
 
@@ -76,11 +75,11 @@ public class ItemDataInitializer implements CommandLineRunner {
         // Temporarily set the log levels to OFF
         Configurator.setLevel(HIBERNATE_SQL_LOGGER, Level.OFF);
         Configurator.setLevel(HIBERNATE_BIND_LOGGER, Level.OFF);
-        logger.info("Temporarily suppressing Hibernate SQL and parameter binding logging for item seeding.");
+        log.info("Temporarily suppressing Hibernate SQL and parameter binding logging for item seeding.");
 
 
         try {
-            logger.info("Item table is empty, Seeding items from file...");
+            log.info("Item table is empty, Seeding items from file...");
             Owner systemOwner = ownerRepository.findByDiscordId(SystemOwner.SYSTEM_OWNER_DISCORD_ID)
                     .orElseThrow(() -> new RuntimeException("SystemOwner not found. Initialization order might be incorrect."));
 
@@ -95,7 +94,7 @@ public class ItemDataInitializer implements CommandLineRunner {
             String dndThemeDesc = themeProps.getProperty("dnd.description");
 
             Theme dndTheme = themeRepository.findByThemeName(dndThemeName).orElseGet(() -> {
-                logger.info("D&D theme not found. Creating it now.");
+                log.info("D&D theme not found. Creating it now.");
                 Theme newTheme = new Theme();
                 newTheme.setThemeName(dndThemeName);
                 newTheme.setThemeDescription(dndThemeDesc);
@@ -105,7 +104,7 @@ public class ItemDataInitializer implements CommandLineRunner {
             runAs(systemOwner, () -> {
                 try (InputStream inputStream = TypeReference.class.getResourceAsStream("/Data/itemList.json")) {
                     if (inputStream == null) {
-                        logger.error("FATAL: Cannot find itemList.json in resources/Data. Aborting seed.");
+                        log.error("FATAL: Cannot find itemList.json in resources/Data. Aborting seed.");
                         throw new RuntimeException("itemList.json not found");
                     }
 
@@ -118,10 +117,10 @@ public class ItemDataInitializer implements CommandLineRunner {
                             .collect(Collectors.toList());
 
                     itemRepository.saveAll(itemsToCreate);
-                    logger.info("Successfully seeded {} items to the database for the '{}' theme.", itemsToCreate.size(), dndThemeName);
+                    log.info("Successfully seeded {} items to the database for the '{}' theme.", itemsToCreate.size(), dndThemeName);
 
                 } catch (Exception e) {
-                    logger.error("Failed to seed items from file. Halting app execution.", e);
+                    log.error("Failed to seed items from file. Halting app execution.", e);
                     throw new RuntimeException("Failed to initialize seed data", e);
                 }
             });
@@ -129,7 +128,7 @@ public class ItemDataInitializer implements CommandLineRunner {
             // This block ensures that the log levels are ALWAYS restored, even if an error occurs.
             Configurator.setLevel(HIBERNATE_SQL_LOGGER, originalSqlLogLevel);
             Configurator.setLevel(HIBERNATE_BIND_LOGGER, originalBindLogLevel);
-            logger.info("Restored Hibernate SQL and parameter binding logging to original levels.");
+            log.info("Restored Hibernate SQL and parameter binding logging to original levels.");
         }
 
     }
