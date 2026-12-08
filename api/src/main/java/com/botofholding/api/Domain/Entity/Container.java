@@ -12,7 +12,7 @@ import java.util.Collections;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-@Table(name = "CNTNR")
+@Table(name = "containers")
 @Entity
 @Getter
 @Setter
@@ -22,33 +22,33 @@ public class Container extends AuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "CNTNR_ID")
+    @Column(name = "id")
     @EqualsAndHashCode.Include
     private Long containerId;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "OWNER_ID", nullable = false)
+    @JoinColumn(name = "owner_id", nullable = false)
     private Owner owner;
 
-    @Column(name = "CNTNR_NME", length = 75)
+    @Column(name = "name", length = 75)
     @EqualsAndHashCode.Include
     private String containerName;
 
-    @Column(name = "CNTNR_DESC", length = 250)
+    @Column(name = "description", length = 250)
     private String containerDescription;
 
     @OneToMany(mappedBy = "container", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<ContainerItem> containerItems;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "CNTNR_TYPE_ID")
+    @JoinColumn(name = "container_type_id")
     private ContainerType containerType;
 
-    @Column(name = "LST_ACTV_DTTM")
+    @Column(name = "last_active_at")
     private LocalDateTime lastActiveDateTime;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "THEME_ID")
+    @JoinColumn(name = "theme_id")
     private Theme theme;
 
     public Container() {

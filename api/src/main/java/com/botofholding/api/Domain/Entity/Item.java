@@ -6,7 +6,7 @@ import lombok.*;
 
 import java.time.LocalDateTime;
 
-@Table(name = "ITEM")
+@Table(name = "items")
 @Entity
 @Getter
 @Setter
@@ -18,35 +18,35 @@ public class Item extends AuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "ITEM_ID")
+    @Column(name = "id")
     @EqualsAndHashCode.Include
     private Long itemId;
 
-    @Column(name = "ITEM_NME", length = 75)
+    @Column(name = "name", length = 75)
     @EqualsAndHashCode.Include
     private String itemName;
 
-    @Column(name = "ITEM_DESC")
+    @Column(name = "description")
     @Lob
     private String itemDescription;
 
-    @Column(name = "WEIGHT")
+    @Column(name = "weight")
     private Float weight;
 
-    @Column(name = "WEIGHT_UNIT", length = 25)
+    @Column(name = "weight_unit", length = 25)
     private String weightUnit;
 
-    @Column(name = "VALUE")
+    @Column(name = "item_value")
     private Float value;
 
-    @Column(name = "VALUE_UNIT", length = 25)
+    @Column(name = "value_unit", length = 25)
     private String valueUnit;
 
-    @Column(name = "IS_PARENT")
+    @Column(name = "is_parent")
     private boolean parent;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "THEME_ID")
+    @JoinColumn(name = "theme_id")
     private Theme theme;
 
     @Override

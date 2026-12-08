@@ -12,32 +12,32 @@ import java.util.Optional;
 
 
 @Entity
-@Table(name = "USER_DATA")
+@Table(name = "users")
 @DiscriminatorValue("USER")
 @Getter
 @Setter
 @EqualsAndHashCode(callSuper = true, onlyExplicitlyIncluded = true)
-@PrimaryKeyJoinColumn(name = "USER_ID")
+@PrimaryKeyJoinColumn(name = "owner_id")
 @NoArgsConstructor
 public class BohUser extends Owner {
 
-    @Column(name = "USR_NME", length = 50)
+    @Column(name = "username", length = 50)
     @EqualsAndHashCode.Include
     private String bohUserName;
 
-    @Column(name = "USR_TAG", length = 75)
+    @Column(name = "user_tag", length = 75)
     private String bohUserTag;
 
-    @Column(name = "GLBL_USR_NME", length = 50)
+    @Column(name = "global_username", length = 50)
     private String bohGlobalUserName;
 
     // --- Auditing Fields (Timestamps Only) ---
     @CreatedDate
-    @Column(name = "CRE_DTTM", nullable = false, updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime creationDateTime;
 
     @LastModifiedDate
-    @Column(name = "LST_MDFD_DTTM")
+    @Column(name = "updated_at")
     private LocalDateTime lastModifiedDateTime;
     // --- End Auditing Fields ---
 
@@ -50,10 +50,10 @@ public class BohUser extends Owner {
     private UserSettings userSettings;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "PRMY_CNTNR_ID", referencedColumnName = "CNTNR_ID") // Added referencedColumnName
+    @JoinColumn(name = "primary_container_id", referencedColumnName = "id")
     private Container primaryContainer;
 
-    @Column(name = "LST_ACTV_DTTM")
+    @Column(name = "last_active_at")
     private LocalDateTime lastActive;
 
 

@@ -8,28 +8,28 @@ import lombok.*;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "USER_SETTINGS")
+@Table(name = "user_settings")
 @Builder
 public class UserSettings {
 
     @Id
-    @Column(name = "STNG_ID")
+    @Column(name = "owner_id")
     private Long id;
 
     @OneToOne(fetch = FetchType.LAZY)
     @MapsId
-    @JoinColumn(name = "STNG_ID")
+    @JoinColumn(name = "owner_id")
     private Owner owner;
 
-    @Column(name = "EPHML_CNTNR")
+    @Column(name = "is_ephemeral_container")
     @Builder.Default
     private boolean ephemeralContainer = true;
 
-    @Column(name = "EPHML_USER")
+    @Column(name = "is_ephemeral_user")
     @Builder.Default
     private boolean ephemeralUser = true;
 
-    @Column(name = "EPHML_ITEM")
+    @Column(name = "is_ephemeral_item")
     @Builder.Default
     private boolean ephemeralItem = true;
 

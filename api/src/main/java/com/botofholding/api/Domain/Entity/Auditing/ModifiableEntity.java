@@ -18,6 +18,6 @@ import java.time.LocalDateTime;
 public abstract class ModifiableEntity extends CreatableEntity {
 
     @LastModifiedDate
-    @Column(name = "LST_MDFD_DTTM")
+    @Column(name = "updated_at")
     protected LocalDateTime lastModifiedDateTime;
 }

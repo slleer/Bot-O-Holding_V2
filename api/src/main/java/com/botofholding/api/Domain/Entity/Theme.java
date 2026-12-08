@@ -6,6 +6,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 @Entity
+@Table(name = "themes")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -16,13 +17,13 @@ public class Theme extends AuditableEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @EqualsAndHashCode.Include
-    @Column(name = "THEME_ID")
+    @Column(name = "id")
     private Long themeId;
 
     @EqualsAndHashCode.Include
-    @Column(name = "THEME_NME", length = 75)
+    @Column(name = "name", length = 75)
     private String themeName;
 
-    @Column(name = "THEME_DESC", length = 350)
+    @Column(name = "description", length = 350)
     private String themeDescription;
 }
