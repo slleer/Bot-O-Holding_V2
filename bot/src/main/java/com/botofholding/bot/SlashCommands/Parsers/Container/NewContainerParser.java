@@ -9,16 +9,15 @@ import com.botofholding.bot.SlashCommands.Parsers.RequestBodyParser;
 import com.botofholding.bot.Service.ApiClient;
 import com.botofholding.bot.Utility.*;
 import discord4j.core.event.domain.interaction.ChatInputInteractionEvent;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
 import reactor.util.function.Tuples;
 
+@Slf4j
 @Component
 public class NewContainerParser implements ContainerParser, RequestBodyParser<ContainerRequestDto> {
 
-    private static final Logger logger = LoggerFactory.getLogger(NewContainerParser.class);
     private final CommandConfig commandConfig;
     private final MessageFormatter messageFormatter;
 
@@ -39,7 +38,7 @@ public class NewContainerParser implements ContainerParser, RequestBodyParser<Co
 
     @Override
     public Mono<Void> execute(ChatInputInteractionEvent event, ApiClient apiClient) {
-        logger.info("Executing '{}' command for user {}", getContext(), EventUtility.getInvokingUserTag(event));
+        log.info("Executing '{}' command for user {}", getContext(), EventUtility.getInvokingUserTag(event));
 
         // 1. Determine the target owner (user or guild) based on the 'server-owned' option.
         OwnerTypeExtractor extractor = EventUtility::getOwnerTypeFromSingleChoice;
@@ -89,11 +88,11 @@ public class NewContainerParser implements ContainerParser, RequestBodyParser<Co
         Mono<String> typeMono = EventUtility.getOptionValueAsString(event, subcommandName, commandConfig.getOptionType())
                 .defaultIfEmpty("");
 
-        Mono<Boolean> activeMono = Mono.just(EventUtility.getOptionValue(event, subcommandName, commandConfig.getOptionContainerAddSetAsActive()).isPresent());
+        Mono<Boolean> activeMono = Mono.just(EventUtility.getOptionValue(event, subcommandName, commandConfig.getOptionContainerAddSetActive()).isPresent());
 
         return Mono.zip(nameMono, descriptionMono, typeMono, activeMono)
                 .map(tuple -> {
-                    logger.debug("containerName: {}, containerDescription: {}, containerType: {}, active: {}", tuple.getT1(), tuple.getT2(), tuple.getT3(), tuple.getT4());
+                    log.debug("containerName: {}, containerDescription: {}, containerType: {}, active: {}", tuple.getT1(), tuple.getT2(), tuple.getT3(), tuple.getT4());
                     ContainerRequestDto dto = new ContainerRequestDto();
                     dto.setContainerName(tuple.getT1());
                     dto.setContainerDescription(tuple.getT2());

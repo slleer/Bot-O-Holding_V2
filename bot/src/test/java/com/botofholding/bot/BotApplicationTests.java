@@ -1,6 +1,7 @@
 package com.botofholding.bot;
 
 
+import com.botofholding.bot.Config.CommandConfig;
 import com.botofholding.bot.Service.ApiClient;
 import com.botofholding.contract.DTO.Request.ThemeRequestDto;
 import com.botofholding.contract.DTO.Response.ThemeDto;
@@ -9,6 +10,7 @@ import discord4j.rest.RestClient;
 import discord4j.rest.service.ApplicationService;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -17,9 +19,14 @@ import org.springframework.test.context.ActiveProfiles;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 @ActiveProfiles("test") // [FIX] Activate the "test" profile.
 @SpringBootTest
 class BotApplicationTests {
+
+	@Autowired
+	private CommandConfig commandConfig;
 
 	// [FIX] Use a static nested @TestConfiguration to provide mocks.
 	// This is the modern, recommended replacement for the deprecated @MockBean.
@@ -70,6 +77,10 @@ class BotApplicationTests {
 
 	@Test
 	void contextLoads() {
+		assertThat(commandConfig.getTheme()).isEqualTo("generic");
+		assertThat(commandConfig.getCmdUser()).isEqualTo("user");
+		assertThat(commandConfig.getCmdContainer()).isEqualTo("container");
+		assertThat(commandConfig.getDiscordChoiceLimit()).isEqualTo(25);
 	}
 
 }

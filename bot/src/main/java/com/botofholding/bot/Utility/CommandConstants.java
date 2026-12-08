@@ -40,7 +40,7 @@ public final class CommandConstants {
     // --- Container Command ---
     public static final String SUBCMD_CONTAINER_ADD = "new";
     public static final String CONTEXT_CONTAINER_ADD = "container-new";
-    public static final String OPTION_CONTAINER_ADD_SET_AS_ACTIVE = "set-as-active";
+    public static final String OPTION_CONTAINER_ADD_SET_AS_ACTIVE = "set-active";
 
     public static final String SUBCMD_CONTAINER_ACTIVATE = "set-active";
     public static final String CONTEXT_CONTAINER_ACTIVATE = "container-set-active";

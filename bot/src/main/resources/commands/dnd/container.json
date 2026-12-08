@@ -35,7 +35,7 @@
           ]
         },
         {
-          "name": "set-as-active",
+          "name": "set-active",
           "description": "Set this character as active",
           "type": 3,
           "choices": [
