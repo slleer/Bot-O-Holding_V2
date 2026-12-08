@@ -181,7 +181,7 @@ jobs:
             chmod +x docker/db-init/run-init.sh
 
             docker compose --profile dnd -f compose.yaml -f compose.prod.yaml pull
-            docker compose --profile dnd -f compose.yaml -f compose.prod.yaml up -d --remove-orphans
+            docker compose --profile dnd -f compose.yaml -f compose.prod.yaml up -d --remove-orphans --wait --wait-timeout 120
             docker compose --profile dnd -f compose.yaml -f compose.prod.yaml ps
 
             # Clean up old unreferenced image layers to keep disk usage low
